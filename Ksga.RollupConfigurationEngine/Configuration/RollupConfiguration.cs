@@ -17,6 +17,8 @@ namespace Ksga.RollupConfigurationEngine.Core.Configuration
 
         public IReadOnlyList<string> TriggerOnUpdateFields { get; }
 
+        public IReadOnlyList<string> ParentTriggerOnUpdateFields { get; }
+
         public RollupConfiguration(
             string parentEntityLogicalName,
             string childEntityLogicalName,
@@ -24,7 +26,8 @@ namespace Ksga.RollupConfigurationEngine.Core.Configuration
             IEnumerable<RollupFunctionConfiguration> functions,
             string? parentExecutionFilterXml = null,
             string? childFilterXml = null,
-            string? triggerOnUpdate = null)
+            string? triggerOnUpdate = null,
+            string? parentTriggerOnUpdate = null)
         {
             ParentEntityLogicalName = parentEntityLogicalName
                 ?? throw new ArgumentNullException(nameof(parentEntityLogicalName));
@@ -43,6 +46,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Configuration
             ChildFilterXml = childFilterXml;
 
             TriggerOnUpdateFields = (triggerOnUpdate ?? string.Empty)
+                .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
+            ParentTriggerOnUpdateFields = (parentTriggerOnUpdate ?? string.Empty)
                 .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
         }
     }

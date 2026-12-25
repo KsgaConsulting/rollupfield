@@ -11,7 +11,8 @@ namespace Ksga.RollupConfigurationEngine.Plugins
             new RelationPathRule(),
             new ImmutableFieldsRule(),
             new FilterValidationRule(),
-            new AdditionalTriggerFieldsRule()
+            new AdditionalTriggerFieldsRule(),
+            new ParentTriggerFieldsRule()
         };
 
         public void Execute(IServiceProvider serviceProvider)

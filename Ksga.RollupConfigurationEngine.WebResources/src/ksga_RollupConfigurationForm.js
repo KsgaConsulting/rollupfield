@@ -17,6 +17,7 @@ Ksga.RollupConfiguration.Form = {
         triggerOnCreate: "ksga_triggeroncreate",
         triggerOnDelete: "ksga_triggerondelete",
         additionalTriggerOnUpdate: "ksga_additionaltriggeronupdate",
+        parentTriggerOnUpdate: "ksga_parenttriggeronupdate",
         triggerOnUpdate: "ksga_triggeronupdate"
     },
 
@@ -25,13 +26,13 @@ Ksga.RollupConfiguration.Form = {
     createHiddenFields: [
         "ksga_name", "ksga_parententity", "ksga_childentity", "ksga_lookuppath",
         "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_triggeroncreate", "ksga_triggerondelete",
-        "ksga_additionaltriggeronupdate", "ksga_triggeronupdate", "ksga_executionmode"
+        "ksga_additionaltriggeronupdate", "ksga_parenttriggeronupdate", "ksga_triggeronupdate", "ksga_executionmode"
     ],
 
     updateVisibleFields: [
         "ksga_name", "ksga_relations", "ksga_parententity", "ksga_childentity", "ksga_lookuppath",
         "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_triggeroncreate", "ksga_triggerondelete",
-        "ksga_additionaltriggeronupdate", "ksga_triggeronupdate", "ksga_executionmode"
+        "ksga_additionaltriggeronupdate", "ksga_parenttriggeronupdate", "ksga_triggeronupdate", "ksga_executionmode"
     ],
 
     lockedFields: ["ksga_relations", "ksga_parententity", "ksga_childentity", "ksga_lookuppath", "ksga_triggeronupdate"],
@@ -74,6 +75,17 @@ Ksga.RollupConfiguration.Form = {
             }
         });
 
+        Ksga.FieldPicker.register(this.formContext, this.fields.parentTriggerOnUpdate, {
+            multi: true,
+            getEntries: function () {
+                return Promise.resolve(Ksga.FieldPicker.loadCatalog(self.getValue(self.fields.parentEntity))).then(function (catalog) {
+                    return Ksga.FieldPicker.entriesFromCatalog(catalog, function (field, name) {
+                        return !/_base$/.test(name);
+                    });
+                });
+            }
+        });
+
     },
 
     bindEvents: function () {
@@ -82,6 +94,7 @@ Ksga.RollupConfiguration.Form = {
         this.addOnChange(this.fields.childFilter, this.onChildFilterChange);
         this.addOnChange(this.fields.parentExecutionFilter, this.onParentFilterChange);
         this.addOnChange(this.fields.additionalTriggerOnUpdate, this.onAdditionalTriggerChange);
+        this.addOnChange(this.fields.parentTriggerOnUpdate, this.onParentTriggerChange);
 
         this.formContext.data.entity.addOnSave(this.onSave.bind(this));
 
@@ -147,6 +160,14 @@ Ksga.RollupConfiguration.Form = {
 
     },
 
+    onParentTriggerChange: function () {
+
+        this.clearNotification(this.fields.parentTriggerOnUpdate);
+
+        this.normalizeFieldList(this.fields.parentTriggerOnUpdate);
+
+    },
+
     onSave: function (executionContext) {
 
         var errors = this.validate();
@@ -165,6 +186,7 @@ Ksga.RollupConfiguration.Form = {
         this.clearNotification(this.fields.childFilter);
         this.clearNotification(this.fields.parentExecutionFilter);
         this.clearNotification(this.fields.additionalTriggerOnUpdate);
+        this.clearNotification(this.fields.parentTriggerOnUpdate);
 
         if (this.isCreate) {
             this.normalizeRelations();
@@ -176,6 +198,9 @@ Ksga.RollupConfiguration.Form = {
 
         this.normalizeAdditionalTriggers();
         this.validateAdditionalTriggers(errors);
+
+        this.normalizeFieldList(this.fields.parentTriggerOnUpdate);
+        this.validateFieldList(this.fields.parentTriggerOnUpdate, errors);
 
         return errors;
 
@@ -213,7 +238,13 @@ Ksga.RollupConfiguration.Form = {
 
     normalizeAdditionalTriggers: function () {
 
-        var attribute = this.formContext.getAttribute(this.fields.additionalTriggerOnUpdate);
+        this.normalizeFieldList(this.fields.additionalTriggerOnUpdate);
+
+    },
+
+    normalizeFieldList: function (fieldName) {
+
+        var attribute = this.formContext.getAttribute(fieldName);
 
         if (!attribute) {
             return;
@@ -235,7 +266,13 @@ Ksga.RollupConfiguration.Form = {
 
     validateAdditionalTriggers: function (errors) {
 
-        var value = this.getValue(this.fields.additionalTriggerOnUpdate);
+        this.validateFieldList(this.fields.additionalTriggerOnUpdate, errors);
+
+    },
+
+    validateFieldList: function (fieldName, errors) {
+
+        var value = this.getValue(fieldName);
 
         if (typeof value !== "string" || value.length === 0) {
             return;
@@ -249,7 +286,7 @@ Ksga.RollupConfiguration.Form = {
 
         if (invalid.length > 0) {
             this.addError(
-                this.fields.additionalTriggerOnUpdate,
+                fieldName,
                 this.t("FORM_ADDITIONAL_INVALID", [invalid.join(", ")]),
                 errors);
         }

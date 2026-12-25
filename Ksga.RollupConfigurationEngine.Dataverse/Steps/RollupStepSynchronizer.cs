@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Ksga.RollupConfigurationEngine.Dataverse.Configuration;
+using Ksga.RollupConfigurationEngine.Core.Configuration;
 using Ksga.RollupConfigurationEngine.Dataverse.ConfigurationRules;
 using Ksga.RollupConfigurationEngine.Dataverse.Validation;
 
@@ -18,19 +19,29 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
         private const string PreImageName = "PreImage";
 
         private readonly string _pluginTypeName;
+        private readonly string? _parentPluginTypeName;
 
-        public RollupStepSynchronizer(string pluginTypeName)
+        public RollupStepSynchronizer(string pluginTypeName, string? parentPluginTypeName = null)
         {
             if (string.IsNullOrWhiteSpace(pluginTypeName))
                 throw new ArgumentException("Le nom du type de plugin est obligatoire.", nameof(pluginTypeName));
 
             _pluginTypeName = pluginTypeName;
+            _parentPluginTypeName = parentPluginTypeName;
         }
+
+        public static string ParentStepName(string parentEntity, RollupExecutionMode mode = RollupExecutionMode.Synchronous)
+            => "Ksga.RollupConfigurationEngine: " + parentEntity + " - Update (parent)"
+                + (mode == RollupExecutionMode.Asynchronous ? " - (async)" : string.Empty);
 
         public static string StepName(
             string childEntity,
             string message = "Create",
             RollupExecutionMode mode = RollupExecutionMode.Synchronous)
+            => "Ksga.RollupConfigurationEngine: " + childEntity + " - " + message
+                + (mode == RollupExecutionMode.Asynchronous ? " - (async)" : string.Empty);
+
+        private static string LegacyStepName(string childEntity, string message, RollupExecutionMode mode)
             => "Ksga.RollupConfigurationEngine: " + message + " of " + childEntity
                 + (mode == RollupExecutionMode.Asynchronous ? " (async)" : string.Empty);
 
@@ -77,6 +88,59 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
             }
         }
 
+        public void SynchronizeParent(
+            IOrganizationService service,
+            string parentEntity,
+            Action<string> trace,
+            Guid? pendingFunctionConfigurationId = null,
+            Guid? excludedFunctionId = null)
+        {
+            if (service == null) throw new ArgumentNullException(nameof(service));
+            if (string.IsNullOrWhiteSpace(parentEntity)) throw new ArgumentException("L'entité parent est obligatoire.", nameof(parentEntity));
+            if (trace == null) throw new ArgumentNullException(nameof(trace));
+
+            var allConfigurations = ActiveConfigurationsOfParent(service, parentEntity);
+
+            foreach (var mode in new[] { RollupExecutionMode.Synchronous, RollupExecutionMode.Asynchronous })
+            {
+                var configurations = allConfigurations
+                    .Where(c => DataverseRollupConfigurationRepository.ModeOf(c) == mode
+                        && TriggerOnUpdateFields.ParseList(c.GetAttributeValue<string>(RollupConfigurationFields.ParentTriggerOnUpdate)).Count > 0
+                        && HasFunction(service, c.Id, pendingFunctionConfigurationId, excludedFunctionId))
+                    .ToList();
+
+                var filter = TriggerOnUpdateFields.Join(configurations.SelectMany(
+                    c => TriggerOnUpdateFields.ParseList(c.GetAttributeValue<string>(RollupConfigurationFields.ParentTriggerOnUpdate))));
+
+                SynchronizeStep(
+                    service,
+                    parentEntity,
+                    "Update",
+                    mode,
+                    ParentStepName(parentEntity, mode),
+                    null,
+                    _parentPluginTypeName ?? string.Empty,
+                    configurations.Count > 0,
+                    filter,
+                    null,
+                    trace);
+            }
+        }
+
+        private static List<Entity> ActiveConfigurationsOfParent(IOrganizationService service, string parentEntity)
+        {
+            var query = new QueryExpression(RollupConfigurationFields.Entity)
+            {
+                ColumnSet = new ColumnSet(
+                    RollupConfigurationFields.ParentTriggerOnUpdate,
+                    RollupConfigurationFields.ExecutionMode)
+            };
+            query.Criteria.AddCondition(RollupConfigurationFields.ParentEntity, ConditionOperator.Equal, parentEntity);
+            query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0);
+
+            return service.RetrieveMultiple(query).Entities.ToList();
+        }
+
         private static bool HasFunction(
             IOrganizationService service, Guid configurationId, Guid? pendingConfigurationId, Guid? excludedFunctionId)
         {
@@ -107,20 +171,57 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
             string? filteringAttributes,
             List<string>? imageAttributes,
             Action<string> trace)
+            => SynchronizeStep(
+                service,
+                childEntity,
+                message,
+                mode,
+                StepName(childEntity, message, mode),
+                LegacyStepName(childEntity, message, mode),
+                _pluginTypeName,
+                needed,
+                filteringAttributes,
+                imageAttributes,
+                trace);
+
+        private static void SynchronizeStep(
+            IOrganizationService service,
+            string entity,
+            string message,
+            RollupExecutionMode mode,
+            string stepName,
+            string? legacyStepName,
+            string pluginTypeName,
+            bool needed,
+            string? filteringAttributes,
+            List<string>? imageAttributes,
+            Action<string> trace)
         {
-            var stepName = StepName(childEntity, message, mode);
             var existing = FindSteps(service, stepName);
+            var legacy = legacyStepName == null ? new List<Entity>() : FindSteps(service, legacyStepName);
 
             if (!needed)
             {
-                if (existing.Count == 0)
+                if (existing.Count == 0 && legacy.Count == 0)
                     return;
 
-                foreach (var step in existing)
+                foreach (var step in existing.Concat(legacy))
                     service.Delete("sdkmessageprocessingstep", step.Id);
 
                 trace(stepName + " removed");
                 return;
+            }
+
+            foreach (var step in legacy)
+            {
+                service.Update(new Entity("sdkmessageprocessingstep", step.Id)
+                {
+                    ["name"] = stepName,
+                    ["description"] = stepName
+                });
+
+                existing.Add(step);
+                trace(stepName + " renamed");
             }
 
             if (existing.Count > 0
@@ -137,7 +238,7 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
 
             if (existing.Count == 0)
             {
-                var stepId = CreateStep(service, childEntity, message, mode, filteringAttributes);
+                var stepId = CreateStep(service, entity, message, mode, stepName, pluginTypeName, filteringAttributes);
 
                 if (imageAttributes != null)
                     EnsureImage(service, stepId, imageAttributes);
@@ -205,15 +306,17 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
             return true;
         }
 
-        private Guid CreateStep(
+        private static Guid CreateStep(
             IOrganizationService service,
             string childEntity,
             string message,
             RollupExecutionMode mode,
+            string stepName,
+            string pluginTypeName,
             string? filteringAttributes)
         {
-            var pluginTypeId = FindId(service, "plugintype", "typename", _pluginTypeName)
-                ?? throw RollupException.Create(MessageCodes.StepPluginTypeNotRegistered, _pluginTypeName);
+            var pluginTypeId = FindId(service, "plugintype", "typename", pluginTypeName)
+                ?? throw RollupException.Create(MessageCodes.StepPluginTypeNotRegistered, pluginTypeName);
 
             var messageId = FindId(service, "sdkmessage", "name", message)
                 ?? throw RollupException.Create(MessageCodes.StepMessageNotFound, message);
@@ -231,8 +334,8 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Steps
 
             var step = new Entity("sdkmessageprocessingstep")
             {
-                ["name"] = StepName(childEntity, message, mode),
-                ["description"] = StepName(childEntity, message, mode),
+                ["name"] = stepName,
+                ["description"] = stepName,
                 ["plugintypeid"] = new EntityReference("plugintype", pluginTypeId),
                 ["eventhandler"] = new EntityReference("plugintype", pluginTypeId),
                 ["sdkmessageid"] = new EntityReference("sdkmessage", messageId),

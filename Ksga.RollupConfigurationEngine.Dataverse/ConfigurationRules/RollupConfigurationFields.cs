@@ -15,5 +15,6 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.ConfigurationRules
         public const string TriggerOnUpdate = "ksga_triggeronupdate";
         public const string AdditionalTriggerOnUpdate = "ksga_additionaltriggeronupdate";
         public const string ExecutionMode = "ksga_executionmode";
+        public const string ParentTriggerOnUpdate = "ksga_parenttriggeronupdate";
     }
 }

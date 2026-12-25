@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Additional trigger fields: invalid field names: {0} (lowercase letters, digits and underscore only).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Additional trigger fields: these fields do not exist on the child entity '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Additional trigger fields: unable to read the child entity '{0}': {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Parent trigger fields: invalid field names: {0} (lowercase letters, digits and underscore only).",
+            [MessageCodes.ParentTriggersMissingFields] = "Parent trigger fields: these fields do not exist on the parent entity '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Parent trigger fields: unable to read the parent entity '{0}': {1}",
 
             [MessageCodes.ChildFilterInvalid] = "The child filter: {0}",
             [MessageCodes.ParentFilterInvalid] = "The parent filter: {0}",

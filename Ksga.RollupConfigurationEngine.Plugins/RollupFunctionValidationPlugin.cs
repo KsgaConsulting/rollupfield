@@ -91,22 +91,37 @@ namespace Ksga.RollupConfigurationEngine.Plugins
             Guid? pendingFunctionConfigurationId,
             Guid? excludedFunctionId)
         {
-            var childEntity = system
-                .Retrieve(
-                    RollupConfigurationFields.Entity,
-                    configurationId,
-                    new ColumnSet(RollupConfigurationFields.ChildEntity))
-                .GetAttributeValue<string>(RollupConfigurationFields.ChildEntity);
+            var configuration = system.Retrieve(
+                RollupConfigurationFields.Entity,
+                configurationId,
+                new ColumnSet(RollupConfigurationFields.ChildEntity, RollupConfigurationFields.ParentEntity));
 
-            if (string.IsNullOrWhiteSpace(childEntity))
-                return;
+            var childEntity = configuration.GetAttributeValue<string>(RollupConfigurationFields.ChildEntity);
+            var parentEntity = configuration.GetAttributeValue<string>(RollupConfigurationFields.ParentEntity);
 
-            new RollupStepSynchronizer(typeof(RollupConfigurationEnginePlugin).FullName).Synchronize(
-                system,
-                childEntity!,
-                message => tracing.Trace("{0}", message),
-                pendingFunctionConfigurationId,
-                excludedFunctionId);
+            var synchronizer = new RollupStepSynchronizer(
+                typeof(RollupConfigurationEnginePlugin).FullName,
+                typeof(RollupParentTriggerPlugin).FullName);
+
+            if (!string.IsNullOrWhiteSpace(childEntity))
+            {
+                synchronizer.Synchronize(
+                    system,
+                    childEntity!,
+                    message => tracing.Trace("{0}", message),
+                    pendingFunctionConfigurationId,
+                    excludedFunctionId);
+            }
+
+            if (!string.IsNullOrWhiteSpace(parentEntity))
+            {
+                synchronizer.SynchronizeParent(
+                    system,
+                    parentEntity!,
+                    message => tracing.Trace("{0}", message),
+                    pendingFunctionConfigurationId,
+                    excludedFunctionId);
+            }
         }
 
         private static void RefreshAfterDelete(

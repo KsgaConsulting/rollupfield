@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Champs déclencheurs supplémentaires : noms de champs invalides : {0} (lettres minuscules, chiffres et underscore uniquement).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Champs déclencheurs supplémentaires : champs inexistants sur l'entité enfant '{0}' : {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Champs déclencheurs supplémentaires : impossible de lire l'entité enfant '{0}' : {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Champs déclencheurs du parent : noms de champs invalides : {0} (lettres minuscules, chiffres et underscore uniquement).",
+            [MessageCodes.ParentTriggersMissingFields] = "Champs déclencheurs du parent : champs inexistants sur l'entité parent '{0}' : {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Champs déclencheurs du parent : impossible de lire l'entité parent '{0}' : {1}",
 
             [MessageCodes.ChildFilterInvalid] = "Le filtre enfants : {0}",
             [MessageCodes.ParentFilterInvalid] = "Le filtre parent : {0}",

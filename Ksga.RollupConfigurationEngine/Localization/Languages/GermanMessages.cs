@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Zusätzliche Auslöserfelder: ungültige Feldnamen: {0} (nur Kleinbuchstaben, Ziffern und Unterstrich).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Zusätzliche Auslöserfelder: Diese Felder sind in der untergeordneten Entität '{0}' nicht vorhanden: {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Zusätzliche Auslöserfelder: Die untergeordnete Entität '{0}' kann nicht gelesen werden: {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Auslöserfelder des übergeordneten Datensatzes: ungültige Feldnamen: {0} (nur Kleinbuchstaben, Ziffern und Unterstrich).",
+            [MessageCodes.ParentTriggersMissingFields] = "Auslöserfelder des übergeordneten Datensatzes: Diese Felder sind in der übergeordneten Entität '{0}' nicht vorhanden: {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Auslöserfelder des übergeordneten Datensatzes: Die übergeordnete Entität '{0}' kann nicht gelesen werden: {1}",
 
             [MessageCodes.ChildFilterInvalid] = "Der Filter der untergeordneten Datensätze: {0}",
             [MessageCodes.ParentFilterInvalid] = "Der Filter des übergeordneten Datensatzes: {0}",

@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "حقول التشغيل الإضافية: أسماء حقول غير صالحة: {0} (أحرف صغيرة وأرقام وشرطة سفلية فقط).",
             [MessageCodes.AdditionalTriggersMissingFields] = "حقول التشغيل الإضافية: هذه الحقول غير موجودة في الكيان الابن '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "حقول التشغيل الإضافية: تعذّرت قراءة الكيان الابن '{0}': {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "حقول تشغيل الكيان الأب: أسماء حقول غير صالحة: {0} (أحرف صغيرة وأرقام وشرطة سفلية فقط).",
+            [MessageCodes.ParentTriggersMissingFields] = "حقول تشغيل الكيان الأب: هذه الحقول غير موجودة في الكيان الأب '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "حقول تشغيل الكيان الأب: تعذّرت قراءة الكيان الأب '{0}': {1}",
 
             [MessageCodes.ChildFilterInvalid] = "مرشّح السجلات الفرعية: {0}",
             [MessageCodes.ParentFilterInvalid] = "مرشّح السجل الأب: {0}",

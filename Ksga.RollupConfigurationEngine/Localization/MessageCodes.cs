@@ -42,6 +42,10 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization
         public const string AdditionalTriggersMissingFields = "ADDITIONAL_TRIGGERS_MISSING_FIELDS";
         public const string AdditionalTriggersEntityUnreadable = "ADDITIONAL_TRIGGERS_ENTITY_UNREADABLE";
 
+        public const string ParentTriggersInvalidNames = "PARENT_TRIGGERS_INVALID_NAMES";
+        public const string ParentTriggersMissingFields = "PARENT_TRIGGERS_MISSING_FIELDS";
+        public const string ParentTriggersEntityUnreadable = "PARENT_TRIGGERS_ENTITY_UNREADABLE";
+
         public const string ChildFilterInvalid = "CHILD_FILTER_INVALID";
         public const string ParentFilterInvalid = "PARENT_FILTER_INVALID";
         public const string FilterEmpty = "FILTER_EMPTY";

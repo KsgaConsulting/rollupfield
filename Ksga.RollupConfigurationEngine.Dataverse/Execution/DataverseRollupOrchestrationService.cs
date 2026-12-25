@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xrm.Sdk;
 using Microsoft.Xrm.Sdk.Query;
 using Ksga.RollupConfigurationEngine.Core.Engine;
+using Ksga.RollupConfigurationEngine.Core.Configuration;
 using Ksga.RollupConfigurationEngine.Dataverse.Configuration;
 using Ksga.RollupConfigurationEngine.Dataverse.Fetch;
 using Ksga.RollupConfigurationEngine.Dataverse.Paths;
@@ -88,6 +90,69 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Execution
                 }
             }
 
+            ApplyAccumulators(service, accumulators, tracing);
+
+            tracing?.Trace("Orchestration END");
+        }
+
+        public void ExecuteForParentTrigger(
+            IOrganizationService service,
+            Entity parent,
+            ITracingService? tracing = null,
+            RollupExecutionMode executionMode = RollupExecutionMode.Synchronous)
+        {
+            if (service == null) throw new ArgumentNullException(nameof(service));
+            if (parent == null) throw new ArgumentNullException(nameof(parent));
+
+            tracing?.Trace($"Parent orchestration START — entity: {parent.LogicalName}, mode: {executionMode}");
+
+            var changed = new HashSet<string>(parent.Attributes.Keys, StringComparer.OrdinalIgnoreCase);
+            var accumulators = new Dictionary<(string, Guid), ParentUpdateAccumulator>();
+            var parentRef = new EntityReference(parent.LogicalName, parent.Id);
+
+            foreach (var config in _configRepository.GetForParentEntity(service, parent.LogicalName, executionMode))
+            {
+                var written = new HashSet<string>(
+                    config.Functions.Select(f => f.TargetParentField), StringComparer.OrdinalIgnoreCase);
+
+                if (!config.ParentTriggerOnUpdateFields.Any(f => changed.Contains(f) && !written.Contains(f)))
+                {
+                    tracing?.Trace(
+                        $"Configuration on {config.ChildEntityLogicalName} skipped: no parent trigger field modified.");
+                    continue;
+                }
+
+                if (!SatisfiesParentFilter(service, parentRef, config.ParentExecutionFilterXml))
+                {
+                    tracing?.Trace(
+                        $"Parent {parentRef.LogicalName} {parentRef.Id} does not satisfy the execution filter: rollup skipped.");
+                    continue;
+                }
+
+                tracing?.Trace($"Executing rollup → parent {parentRef.LogicalName} {parentRef.Id}");
+
+                var result = _executionService.Execute(service, parentRef, config);
+
+                var key = (parentRef.LogicalName, parentRef.Id);
+                if (!accumulators.TryGetValue(key, out var acc))
+                {
+                    acc = new ParentUpdateAccumulator(parentRef);
+                    accumulators[key] = acc;
+                }
+
+                acc.Merge(result);
+            }
+
+            ApplyAccumulators(service, accumulators, tracing);
+
+            tracing?.Trace("Parent orchestration END");
+        }
+
+        private static void ApplyAccumulators(
+            IOrganizationService service,
+            Dictionary<(string, Guid), ParentUpdateAccumulator> accumulators,
+            ITracingService? tracing)
+        {
             foreach (var acc in accumulators.Values)
             {
                 if (acc.HasValues)
@@ -101,8 +166,6 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Execution
                         $"No values to write for parent {acc.Parent.LogicalName} {acc.Parent.Id} (Refresh only).");
                 }
             }
-
-            tracing?.Trace("Orchestration END");
         }
 
         private static bool SatisfiesParentFilter(
@@ -167,7 +230,19 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Execution
                 parents.Add(previous);
             }
 
+            parents.RemoveAll(reference => !PointsTo(reference, hops[0], tracing));
+
             return hops.Count == 1 ? parents : ClimbToParents(service, parents, hops, tracing);
+        }
+
+        private static bool PointsTo(EntityReference reference, LookupHop hop, ITracingService? tracing)
+        {
+            if (string.Equals(reference.LogicalName, hop.EntityLogicalName, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            tracing?.Trace(
+                $"Lookup '{hop.AttributeName}' points to {reference.LogicalName}, not {hop.EntityLogicalName}: skipped.");
+            return false;
         }
 
         private static List<EntityReference> ClimbToParents(
@@ -192,6 +267,8 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Execution
 
                     if (reference == null)
                         tracing?.Trace($"Lookup '{attribute}' has no value on {hops[i - 1].EntityLogicalName} {start.Id}.");
+                    else if (!PointsTo(reference, hops[i], tracing))
+                        reference = null;
                 }
 
                 if (reference != null && !parents.Exists(p => p.Id == reference.Id && p.LogicalName == reference.LogicalName))

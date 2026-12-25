@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Campos desencadenantes adicionales: nombres de campo no válidos: {0} (solo letras minúsculas, dígitos y guion bajo).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Campos desencadenantes adicionales: estos campos no existen en la entidad secundaria '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Campos desencadenantes adicionales: no se puede leer la entidad secundaria '{0}': {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Campos desencadenantes del principal: nombres de campo no válidos: {0} (solo letras minúsculas, dígitos y guion bajo).",
+            [MessageCodes.ParentTriggersMissingFields] = "Campos desencadenantes del principal: estos campos no existen en la entidad principal '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Campos desencadenantes del principal: no se puede leer la entidad principal '{0}': {1}",
 
             [MessageCodes.ChildFilterInvalid] = "El filtro de secundarios: {0}",
             [MessageCodes.ParentFilterInvalid] = "El filtro del principal: {0}",

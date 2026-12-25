@@ -20,20 +20,7 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Configuration
             if (string.IsNullOrWhiteSpace(childEntityLogicalName))
                 throw new ArgumentNullException(nameof(childEntityLogicalName));
 
-            var query = new QueryExpression("ksga_rollupconfiguration")
-            {
-                ColumnSet = new ColumnSet(
-                    "ksga_childentity",
-                    "ksga_parententity",
-                    "ksga_lookuppath",
-                    "ksga_childfilter",
-                    "ksga_parentexecutionfilter",
-                    "ksga_triggeroncreate",
-                    "ksga_triggerondelete",
-                    "ksga_triggeronupdate",
-                    "ksga_executionmode"
-                )
-            };
+            var query = NewConfigurationQuery();
 
             query.Criteria.AddCondition(
                 "ksga_childentity", ConditionOperator.Equal, childEntityLogicalName);
@@ -51,6 +38,7 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Configuration
                 query.Criteria.AddCondition(
                     "ksga_triggerondelete", ConditionOperator.Equal, true);
 
+
             var configs = service.RetrieveMultiple(query).Entities
                 .Where(c => ModeOf(c) == executionMode);
 
@@ -59,6 +47,53 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Configuration
                 yield return BuildConfiguration(service, configEntity);
             }
         }
+
+        public IEnumerable<RollupConfiguration> GetForParentEntity(
+            IOrganizationService service,
+            string parentEntityLogicalName,
+            RollupExecutionMode executionMode = RollupExecutionMode.Synchronous)
+        {
+            if (service == null) throw new ArgumentNullException(nameof(service));
+            if (string.IsNullOrWhiteSpace(parentEntityLogicalName))
+                throw new ArgumentNullException(nameof(parentEntityLogicalName));
+
+            var query = NewConfigurationQuery();
+
+            query.Criteria.AddCondition(
+                "ksga_parententity", ConditionOperator.Equal, parentEntityLogicalName);
+
+            query.Criteria.AddCondition("statecode", ConditionOperator.Equal, 0);
+            query.Criteria.AddCondition("ksga_parenttriggeronupdate", ConditionOperator.NotNull);
+
+            query.AddOrder("createdon", OrderType.Ascending);
+            query.AddOrder("ksga_rollupconfigurationid", OrderType.Ascending);
+
+            var configs = service.RetrieveMultiple(query).Entities
+                .Where(c => ModeOf(c) == executionMode
+                    && !string.IsNullOrWhiteSpace(c.GetAttributeValue<string>("ksga_parenttriggeronupdate")));
+
+            foreach (var configEntity in configs)
+            {
+                yield return BuildConfiguration(service, configEntity);
+            }
+        }
+
+        private static QueryExpression NewConfigurationQuery()
+            => new QueryExpression("ksga_rollupconfiguration")
+            {
+                ColumnSet = new ColumnSet(
+                    "ksga_childentity",
+                    "ksga_parententity",
+                    "ksga_lookuppath",
+                    "ksga_childfilter",
+                    "ksga_parentexecutionfilter",
+                    "ksga_triggeroncreate",
+                    "ksga_triggerondelete",
+                    "ksga_triggeronupdate",
+                    "ksga_parenttriggeronupdate",
+                    "ksga_executionmode"
+                )
+            };
 
         public static RollupExecutionMode ModeOf(Entity configEntity)
             => configEntity.GetAttributeValue<bool>("ksga_executionmode")
@@ -84,7 +119,9 @@ namespace Ksga.RollupConfigurationEngine.Dataverse.Configuration
                 childFilterXml:
                     configEntity.GetAttributeValue<string>("ksga_childfilter"),
                 triggerOnUpdate:
-                    configEntity.GetAttributeValue<string>("ksga_triggeronupdate")
+                    configEntity.GetAttributeValue<string>("ksga_triggeronupdate"),
+                parentTriggerOnUpdate:
+                    configEntity.GetAttributeValue<string>("ksga_parenttriggeronupdate")
             );
         }
 

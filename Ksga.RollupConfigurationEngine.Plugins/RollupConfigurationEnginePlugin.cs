@@ -1,6 +1,6 @@
 using System;
 using Microsoft.Xrm.Sdk;
-using Ksga.RollupConfigurationEngine.Dataverse.Configuration;
+using Ksga.RollupConfigurationEngine.Core.Configuration;
 using Ksga.RollupConfigurationEngine.Dataverse.Execution;
 
 namespace Ksga.RollupConfigurationEngine.Plugins

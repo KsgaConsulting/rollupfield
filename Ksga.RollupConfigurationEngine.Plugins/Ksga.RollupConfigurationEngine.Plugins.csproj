@@ -14,8 +14,8 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
     <Optimize>false</Optimize>
     <OutputPath>bin\Debug\</OutputPath>
     <DefineConstants>DEBUG;TRACE</DefineConstants>
@@ -23,7 +23,7 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
+    <DebugType>none</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
     <DefineConstants>TRACE</DefineConstants>
@@ -111,6 +111,7 @@
     <Compile Include="PluginErrorHandler.cs" />
     <Compile Include="RollupConfigurationEnginePlugin.cs" />
     <Compile Include="RollupConfigurationPlugin.cs" />
+    <Compile Include="RollupParentTriggerPlugin.cs" />
     <Compile Include="RollupStepRegistrationPlugin.cs" />
     <Compile Include="RollupFunctionValidationPlugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -135,6 +136,6 @@
       <InputAssemblies Include="$(OutputPath)Ksga.RollupConfigurationEngine.Dataverse.dll" />
       <InputAssemblies Include="$(OutputPath)System.ValueTuple.dll" />
     </ItemGroup>
-    <ILRepack OutputFile="$(OutputPath)Ksga.RollupConfigurationEngine.Plugins.dll" InputAssemblies="@(InputAssemblies)" Internalize="true" Parallel="true" TargetKind="Dll" DebugInfo="true" CopyAttributes="true" AllowDuplicateResources="true" LibraryPath="$(OutputPath)" KeyFile="ksgaConsulting.snk" />
+    <ILRepack OutputFile="$(OutputPath)Ksga.RollupConfigurationEngine.Plugins.dll" InputAssemblies="@(InputAssemblies)" Internalize="true" Parallel="true" TargetKind="Dll" DebugInfo="false" CopyAttributes="true" AllowDuplicateResources="true" LibraryPath="$(OutputPath)" KeyFile="ksgaConsulting.snk" />
   </Target>
 </Project>

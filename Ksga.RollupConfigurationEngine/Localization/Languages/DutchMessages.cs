@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Extra triggervelden: ongeldige veldnamen: {0} (alleen kleine letters, cijfers en underscore).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Extra triggervelden: deze velden bestaan niet in de onderliggende entiteit '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Extra triggervelden: de onderliggende entiteit '{0}' kan niet worden gelezen: {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Triggervelden van het bovenliggende record: ongeldige veldnamen: {0} (alleen kleine letters, cijfers en underscore).",
+            [MessageCodes.ParentTriggersMissingFields] = "Triggervelden van het bovenliggende record: deze velden bestaan niet in de bovenliggende entiteit '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Triggervelden van het bovenliggende record: de bovenliggende entiteit '{0}' kan niet worden gelezen: {1}",
 
             [MessageCodes.ChildFilterInvalid] = "Het filter voor onderliggende records: {0}",
             [MessageCodes.ParentFilterInvalid] = "Het filter voor het bovenliggende record: {0}",

@@ -13,25 +13,25 @@ Ksga.RollupTransfer = {
     configFields: [
         "ksga_name", "ksga_relations", "ksga_parententity", "ksga_childentity", "ksga_lookuppath",
         "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_triggeroncreate", "ksga_triggerondelete",
-        "ksga_additionaltriggeronupdate"
+        "ksga_additionaltriggeronupdate", "ksga_parenttriggeronupdate", "ksga_executionmode"
     ],
 
     immutableConfigFields: ["ksga_relations", "ksga_parententity", "ksga_childentity", "ksga_lookuppath"],
 
     editableConfigFields: [
         "ksga_name", "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_triggeroncreate", "ksga_triggerondelete",
-        "ksga_additionaltriggeronupdate"
+        "ksga_additionaltriggeronupdate", "ksga_parenttriggeronupdate", "ksga_executionmode"
     ],
 
     functionFields: [
         "ksga_functiontypecode", "ksga_sourcechildfield", "ksga_targetparentfield", "ksga_separator", "ksga_convertcurrency"
     ],
 
-    booleanFields: ["ksga_triggeroncreate", "ksga_triggerondelete", "ksga_convertcurrency"],
+    booleanFields: ["ksga_triggeroncreate", "ksga_triggerondelete", "ksga_executionmode", "ksga_convertcurrency"],
 
     stringConfigFields: [
         "ksga_name", "ksga_relations", "ksga_parententity", "ksga_childentity", "ksga_lookuppath",
-        "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_additionaltriggeronupdate"
+        "ksga_childfilter", "ksga_parentexecutionfilter", "ksga_additionaltriggeronupdate", "ksga_parenttriggeronupdate"
     ],
 
     stringFunctionFields: ["ksga_sourcechildfield", "ksga_targetparentfield", "ksga_separator"],
@@ -115,7 +115,7 @@ Ksga.RollupTransfer = {
 
     comparable: function (field, value) {
 
-        if (field === "ksga_additionaltriggeronupdate") {
+        if (field === "ksga_additionaltriggeronupdate" || field === "ksga_parenttriggeronupdate") {
             return this.normalizeNameList(value);
         }
 
@@ -657,6 +657,7 @@ Ksga.RollupTransfer = {
             }
 
             self.checkAdditionalFields(item, catalogs[1]);
+            self.checkParentTriggerFields(item, catalogs[0]);
 
             ["ksga_childfilter", "ksga_parentexecutionfilter"].forEach(function (field) {
                 var problem = self.checkFilterXml(wanted[field]);
@@ -680,6 +681,21 @@ Ksga.RollupTransfer = {
                 item.errors.push(self.t("ADDITIONAL_FIELD_INVALID", [name]));
             } else if (childFields && !childFields[name]) {
                 item.errors.push(self.t("ADDITIONAL_FIELD_MISSING", [item.childEntity, name]));
+            }
+        });
+
+    },
+
+    checkParentTriggerFields: function (item, parentFields) {
+
+        var self = this;
+        var names = this.splitNames(item.wanted.ksga_parenttriggeronupdate);
+
+        names.forEach(function (name) {
+            if (!self.logicalNamePattern.test(name)) {
+                item.errors.push(self.t("PARENT_TRIGGER_FIELD_INVALID", [name]));
+            } else if (parentFields && !parentFields[name]) {
+                item.errors.push(self.t("PARENT_TRIGGER_FIELD_MISSING", [item.parentEntity, name]));
             }
         });
 

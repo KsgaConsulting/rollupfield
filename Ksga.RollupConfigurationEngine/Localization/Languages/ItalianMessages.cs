@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Campi trigger aggiuntivi: nomi di campo non validi: {0} (solo lettere minuscole, cifre e underscore).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Campi trigger aggiuntivi: questi campi non esistono nell'entità figlia '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Campi trigger aggiuntivi: impossibile leggere l'entità figlia '{0}': {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Campi trigger del padre: nomi di campo non validi: {0} (solo lettere minuscole, cifre e underscore).",
+            [MessageCodes.ParentTriggersMissingFields] = "Campi trigger del padre: questi campi non esistono nell'entità padre '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Campi trigger del padre: impossibile leggere l'entità padre '{0}': {1}",
 
             [MessageCodes.ChildFilterInvalid] = "Il filtro dei figli: {0}",
             [MessageCodes.ParentFilterInvalid] = "Il filtro del padre: {0}",

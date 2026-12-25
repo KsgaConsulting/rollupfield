@@ -27,7 +27,7 @@ namespace Ksga.RollupConfigurationEngine.Plugins
 
             var service = serviceFactory.CreateOrganizationService(null);
 
-            string? childEntity;
+            Entity configuration;
 
             if (context.InputParameters["Target"] is EntityReference reference)
             {
@@ -37,28 +37,33 @@ namespace Ksga.RollupConfigurationEngine.Plugins
                     return;
                 }
 
-                childEntity = context.PreEntityImages["PreImage"]
-                    .GetAttributeValue<string>(RollupConfigurationFields.ChildEntity);
+                configuration = context.PreEntityImages["PreImage"];
             }
             else if (context.InputParameters["Target"] is Entity target
                 && target.LogicalName == RollupConfigurationFields.Entity)
             {
-                childEntity = service.Retrieve(
+                configuration = service.Retrieve(
                     RollupConfigurationFields.Entity,
                     target.Id,
-                    new ColumnSet(RollupConfigurationFields.ChildEntity))
-                    .GetAttributeValue<string>(RollupConfigurationFields.ChildEntity);
+                    new ColumnSet(RollupConfigurationFields.ChildEntity, RollupConfigurationFields.ParentEntity));
             }
             else
             {
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(childEntity))
-                return;
+            var synchronizer = new RollupStepSynchronizer(
+                typeof(RollupConfigurationEnginePlugin).FullName,
+                typeof(RollupParentTriggerPlugin).FullName);
 
-            new RollupStepSynchronizer(typeof(RollupConfigurationEnginePlugin).FullName)
-                .Synchronize(service, childEntity!, message => tracing.Trace("{0}", message));
+            var childEntity = configuration.GetAttributeValue<string>(RollupConfigurationFields.ChildEntity);
+            var parentEntity = configuration.GetAttributeValue<string>(RollupConfigurationFields.ParentEntity);
+
+            if (!string.IsNullOrWhiteSpace(childEntity))
+                synchronizer.Synchronize(service, childEntity!, message => tracing.Trace("{0}", message));
+
+            if (!string.IsNullOrWhiteSpace(parentEntity))
+                synchronizer.SynchronizeParent(service, parentEntity!, message => tracing.Trace("{0}", message));
         }
     }
 }

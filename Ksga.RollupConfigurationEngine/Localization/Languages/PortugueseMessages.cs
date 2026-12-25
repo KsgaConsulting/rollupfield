@@ -43,6 +43,9 @@ namespace Ksga.RollupConfigurationEngine.Core.Localization.Languages
             [MessageCodes.AdditionalTriggersInvalidNames] = "Campos de acionamento adicionais: nomes de campo inválidos: {0} (apenas letras minúsculas, dígitos e sublinhado).",
             [MessageCodes.AdditionalTriggersMissingFields] = "Campos de acionamento adicionais: estes campos não existem na entidade secundária '{0}': {1}.",
             [MessageCodes.AdditionalTriggersEntityUnreadable] = "Campos de acionamento adicionais: não é possível ler a entidade secundária '{0}': {1}",
+            [MessageCodes.ParentTriggersInvalidNames] = "Campos de acionamento do principal: nomes de campo inválidos: {0} (apenas letras minúsculas, dígitos e sublinhado).",
+            [MessageCodes.ParentTriggersMissingFields] = "Campos de acionamento do principal: estes campos não existem na entidade principal '{0}': {1}.",
+            [MessageCodes.ParentTriggersEntityUnreadable] = "Campos de acionamento do principal: não é possível ler a entidade principal '{0}': {1}",
 
             [MessageCodes.ChildFilterInvalid] = "O filtro dos secundários: {0}",
             [MessageCodes.ParentFilterInvalid] = "O filtro do principal: {0}",
